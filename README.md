@@ -165,3 +165,4 @@ wsgi.py           # WSGI entrypoint
 - PayOS chỉ hoạt động sau khi chủ dự án tự cấu hình thông tin kênh thanh toán và webhook công khai; chưa thể kiểm chứng giao dịch tiền thật chỉ bằng source code.
 - Hoàn tiền là quy trình có người quản lý xác nhận mã tham chiếu, không phải chuyển tiền tự động.
 - Mã nguồn phù hợp làm đồ án học phần và demo; trước khi vận hành thương mại cần review bảo mật độc lập, quy trình backup, logging/monitoring, xử lý riêng tư dữ liệu và kiểm thử tải.
+"# movie-ticket-booking" 
