@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Đổi vé tại quầy · CINEMA{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <span class="eyebrow">TICKET EXCHANGE</span>
+  <h1>Đổi vé <em>tại quầy.</em></h1>
+  <div class="admin-panel">
+    <h2>Vé hiện tại · {{ old_booking['code'] }}</h2>
+    <p><b>{{ old_booking['movie_title'] }}</b> · {{ old_booking['starts_at']|replace('T',' ') }}</p>
+    <p>Khách hàng: {{ old_booking['buyer_name'] }} · {{ old_tickets|length }} vé · Tổng đã thanh toán: <b>{{ money(old_booking['total']) }}</b></p>
+    <p>Ghế hiện tại: {% for t in old_tickets %}<span class="seat-chip">{{ t['seat_label'] }}</span> {% endfor %}</p>
+  </div>
+
+  {% if draft and target %}
+    <div class="admin-panel" style="margin-top:20px">
+      <span class="eyebrow">REVIEW EXCHANGE</span>
+      <h2>Kiểm tra chênh lệch</h2>
+      <p>Suất mới: <b>{{ target['movie_title'] }}</b> · {{ target['starts_at']|replace('T',' ') }} · {{ target['room_name'] }} · {{ target['format'] }}</p>
+      <p>Ghế mới:
+        {% for seat in draft_seats %}<span class="seat-chip">{{ seat['seat_label'] }}</span> {% endfor %}
+      </p>
+      <div class="summary-grid">
+        <div><small>Giá vé cũ</small><strong>{{ money(old_booking['total']) }}</strong></div>
+        <div><small>Giá vé mới</small><strong>{{ money(draft['total']) }}</strong></div>
+        <div><small>Chênh lệch (mới − cũ)</small><strong>{{ money(draft['total'] - old_booking['total']) }}</strong></div>
+      </div>
+      {% if draft['total'] > old_booking['total'] %}
+        <p class="alert-info">Thu thêm <b>{{ money(draft['total'] - old_booking['total']) }}</b> tại quầy.</p>
+      {% elif draft['total'] < old_booking['total'] %}
+        <p class="alert-info">Hoàn lại <b>{{ money(old_booking['total'] - draft['total']) }}</b> tại quầy.</p>
+      {% else %}
+        <p class="alert-info">Không phát sinh chênh lệch.</p>
+      {% endif %}
+      <p class="muted">Ghế mới đang được giữ tạm. Hãy thực hiện thu/hoàn chênh lệch bằng tiền mặt trước khi xác nhận. Sau khi xác nhận, vé cũ mất hiệu lực và vé mới được phát hành.</p>
+      <form method="post" action="{{ url_for('staff.confirm_exchange',old_booking_id=old_booking['id'],new_booking_id=draft['id']) }}" data-confirm="Xác nhận đã thu/hoàn khoản chênh lệch và hoàn tất đổi vé?">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="checkbox-line"><input type="checkbox" name="settlement_confirmed" value="yes" required> Tôi đã thu/hoàn khoản chênh lệch nêu trên tại quầy.</label>
+        <button class="btn btn-primary full-width">Xác nhận đổi vé và phát hành vé mới</button>
+      </form>
+      <a class="back-link" href="{{ url_for('staff.verify') }}">Quay lại tra cứu vé</a>
+    </div>
+  {% else %}
+    <div class="admin-panel" style="margin-top:20px">
+      <h2>Chọn suất chiếu mới</h2>
+      <p class="muted">Chọn đúng {{ old_tickets|length }} ghế ở suất chiếu mới. Hệ thống chỉ vô hiệu vé cũ sau khi phát hành vé mới thành công.</p>
+      <form method="post" id="exchangeForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="field-label">Suất chiếu mới
+          <select name="showtime_id" id="targetShowtime" required>
+            <option value="">-- Chọn suất chiếu --</option>
+            {% for show in shows %}
+              <option value="{{ show['id'] }}">{{ show['movie_title'] }} · {{ show['starts_at']|replace('T',' ') }} · {{ show['room_name'] }} · {{ show['format'] }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <div id="exchangeSeatArea" hidden>
+          <div class="screen-wrap"><div class="screen"></div><small>MÀN HÌNH</small></div>
+          <div id="exchangeSeatMap" class="seat-map"></div>
+          <p id="exchangeSeatCount" class="muted">Đã chọn 0/{{ old_tickets|length }} ghế.</p>
+          <button class="btn btn-primary full-width" type="submit">Giữ ghế mới và xem chênh lệch →</button>
+        </div>
+      </form>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+{% if draft and target %}
+  <script>/* The server-rendered review contains authoritative amounts. */</script>
+{% else %}
+<script>
+(() => {
+  const showSelect = document.getElementById('targetShowtime');
+  const area = document.getElementById('exchangeSeatArea');
+  const map = document.getElementById('exchangeSeatMap');
+  const count = document.getElementById('exchangeSeatCount');
+  const required = {{ old_tickets|length }};
+  const form = document.getElementById('exchangeForm');
+  function updateCount() {
+    const selected = map.querySelectorAll('input[name="seats"]:checked').length;
+    count.textContent = `Đã chọn ${selected}/${required} ghế.`;
+    map.querySelectorAll('input[name="seats"]').forEach(input => {
+      input.disabled = !input.checked && selected >= required;
+    });
+  }
+  showSelect.addEventListener('change', async () => {
+    map.innerHTML = '';
+    area.hidden = true;
+    if (!showSelect.value) return;
+    const response = await fetch(`/api/showtimes/${showSelect.value}/seats`);
+    if (!response.ok) { alert('Không tải được sơ đồ ghế.'); return; }
+    const payload = await response.json();
+    const rows = {};
+    payload.seats.forEach(seat => (rows[seat.label[0]] ||= []).push(seat));
+    Object.keys(rows).sort().forEach(row => {
+      const rowEl = document.createElement('div'); rowEl.className = 'seat-row';
+      const rowLabel = document.createElement('span'); rowLabel.className = 'row-label'; rowLabel.textContent = row;
+      rowEl.appendChild(rowLabel);
+      rows[row].sort((a,b) => a.label.localeCompare(b.label, undefined, {numeric:true})).forEach(seat => {
+        const label = document.createElement('label'); label.className = 'seat-choice';
+        const input = document.createElement('input'); input.type = 'checkbox'; input.name = 'seats'; input.value = seat.label;
+        input.disabled = seat.state !== 'available';
+        const span = document.createElement('span'); span.className = `seat ${seat.state}`; span.textContent = seat.label.slice(1);
+        label.append(input, span); rowEl.appendChild(label);
+        input.addEventListener('change', () => { label.classList.toggle('is-selected', input.checked); updateCount(); });
+      });
+      map.appendChild(rowEl);
+    });
+    area.hidden = false; updateCount();
+  });
+  form.addEventListener('submit', event => {
+    const selected = map.querySelectorAll('input[name="seats"]:checked').length;
+    if (selected !== required) { event.preventDefault(); alert(`Cần chọn đúng ${required} ghế.`); }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

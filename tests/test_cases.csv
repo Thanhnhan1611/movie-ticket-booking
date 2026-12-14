@@ -1,0 +1,63 @@
+﻿Test Case ID,Requirement,Scenario,Precondition,Test Data,Expected Result,Automation
+TC-001,FR-01,Hiển thị danh sách phim,Phim đang chiếu tồn tại,GET /,Danh sách phim hiển thị,Yes
+TC-002,FR-11,Tìm phim theo tên,Có phim trong hệ thống,q=Ánh Sao,Trả về phim phù hợp,Yes
+TC-003,FR-11,Lọc phim theo thể loại,Có thể loại phim,genre=Drama,Chỉ phim đúng thể loại,Partial
+TC-004,FR-01,Xem chi tiết phim,Phim tồn tại,movie_id hợp lệ,Hiển thị mô tả và lịch chiếu,Yes
+TC-005,FR-06,Đăng ký tài khoản hợp lệ,Email chưa sử dụng,Email và mật khẩu hợp lệ,Tạo tài khoản khách,Yes
+TC-006,FR-06,Đăng ký email trùng,Email đã tồn tại,Email đã đăng ký,Từ chối đăng ký,Partial
+TC-007,FR-06,Mật khẩu quá ngắn,Chưa đăng nhập,Password=123,Từ chối và báo lỗi,Yes
+TC-008,FR-06,Đăng nhập hợp lệ,Tài khoản hoạt động,Email/password đúng,Tạo phiên đăng nhập,Yes
+TC-009,FR-06,Đăng nhập sai mật khẩu,Tài khoản hoạt động,Password sai,Từ chối đăng nhập,Yes
+TC-010,FR-14,Cập nhật hồ sơ,Đã đăng nhập,Họ tên/ngày sinh hợp lệ,Lưu thay đổi,Yes
+TC-011,FR-02,Quản trị tạo phòng,Manager/Admin đăng nhập,Phòng và kích thước hợp lệ,Tạo phòng và sơ đồ ghế,Yes
+TC-012,FR-02,Cấu hình loại ghế,Manager/Admin đăng nhập,seat_type=VIP,Lưu loại ghế và hệ số giá,Yes
+TC-013,FR-03,Lập suất chiếu hợp lệ,Phim và phòng tồn tại,Thời gian tương lai,Tạo suất chiếu,Yes
+TC-014,FR-03,Suất chiếu chồng lịch,Đã có suất trong phòng,Thời gian giao nhau,Từ chối tạo suất,Yes
+TC-015,FR-03,Khoảng nghỉ đúng 15 phút,Đã có suất trong phòng,Suất sau cách 15 phút,Cho phép tạo suất,Yes
+TC-016,FR-03,Khoảng nghỉ dưới 15 phút,Đã có suất trong phòng,Suất sau cách 14 phút,Từ chối tạo suất,Yes
+TC-017,FR-04,Giá ghế thường,Suất chiếu mở,Ghế standard,Tính giá từ hệ số chuẩn,Yes
+TC-018,FR-04,Giá ghế VIP,Suất chiếu mở,Ghế vip,Áp dụng hệ số VIP,Yes
+TC-019,FR-04,Giá định dạng 3D,Phòng 3D,Suất 3D,Áp dụng hệ số định dạng cấu hình,Partial
+TC-020,FR-04,Giá định dạng IMAX,Phòng IMAX,Suất IMAX,Áp dụng hệ số IMAX cấu hình,Partial
+TC-021,FR-04,Giá buổi tối,Suất bắt đầu từ 17:00,Suất >=17:00,Áp dụng hệ số tối,Partial
+TC-022,FR-04,Giá ngày cuối tuần,Suất cuối tuần,Thứ bảy/chủ nhật,Áp dụng hệ số cuối tuần,Partial
+TC-023,FR-07,Đặt một ghế,Khách đã đăng nhập,Seat A01,Tạo đơn giữ ghế,Yes
+TC-024,FR-07,Đặt tối đa 8 ghế,Khách đã đăng nhập,8 ghế,Cho phép giữ ghế,Partial
+TC-025,FR-07,Vượt quá 8 ghế,Khách đã đăng nhập,9 ghế,Từ chối yêu cầu,Yes
+TC-026,FR-07,Không chọn ghế,Khách đã đăng nhập,Empty seat list,Từ chối yêu cầu,Yes
+TC-027,FR-07,Đặt ghế đã giữ,Đã có đơn giữ A01,A01,Từ chối và thông báo xung đột,Yes
+TC-028,FR-07,Đặt ghế đã bán,Đã có vé A01,A01,Từ chối đặt vé,Partial
+TC-029,FR-07,Giữ ghế hết hạn,Đơn pending và hold đã quá hạn,10 phút+Đơn chuyển expired; ghế giải phóng,Yes
+TC-030,FR-07,Tranh chấp đồng thời một ghế,Hai request cùng chọn B01,B01,Chỉ một request thành công,Yes
+TC-031,FR-05,Sử dụng mã giảm giá hợp lệ,Coupon còn hiệu lực,WELCOME10,Giảm tiền theo cấu hình,Yes
+TC-032,FR-05,Mã giảm giá hết hạn,Coupon quá hạn,WELCOME10,Từ chối áp dụng coupon,Yes
+TC-033,FR-05,Mã giảm giá không tồn tại,Đơn đặt vé mới,UNKNOWN,Từ chối áp dụng coupon,Yes
+TC-034,FR-07,Kiểm tra tuổi T18,Tài khoản dưới 18 tuổi,Ngày sinh 2015,Không cho đặt phim T18,Yes
+TC-035,FR-07,Phim nhãn K cần người giám hộ,Người mua dưới 13 tuổi,Thiếu guardian,Từ chối đặt vé,Yes
+TC-036,FR-09,Thanh toán mô phỏng thành công,Đơn đang pending,Mock success,Đánh dấu paid và phát hành vé,Yes
+TC-037,FR-09,Webhook PayOS chữ ký sai,Có giao dịch PayOS,Signature invalid,Từ chối webhook,Yes
+TC-038,FR-09,Webhook PayOS sai số tiền,Có giao dịch PayOS,Amount mismatch,Từ chối xác nhận thanh toán,Yes
+TC-039,FR-09,Webhook PayOS gửi lặp,Payment đã success,Same event,Không phát hành vé lần hai,Yes
+TC-040,FR-18,Phát hành vé QR,Thanh toán thành công,Order paid,Tạo token duy nhất và QR,Yes
+TC-041,FR-08,Bán vé tại quầy,Nhân viên đăng nhập,Khách mua tiền mặt,Tạo đơn paid và vé,Yes
+TC-042,FR-10,Hủy đơn chờ thanh toán,Booking pending,User cancel,Hủy đơn và giải phóng ghế,Yes
+TC-043,FR-10,Hủy vé trước 2 giờ,Vé đã thanh toán,Showtime còn hơn 2 giờ,Tạo refund request,Yes
+TC-044,FR-10,Hủy vé sát giờ chiếu,Vé đã thanh toán,Showtime còn dưới 2 giờ,Từ chối hủy,Yes
+TC-045,FR-17,Xác nhận hoàn tiền,Đơn refund_requested,Refund reference,Đơn refunded và vé vô hiệu,Yes
+TC-046,FR-13,Xem lịch sử đặt vé,Khách đã đăng nhập,GET /my-bookings,Chỉ hiển thị đơn của chính user,Yes
+TC-047,FR-18,Soát vé hợp lệ,Nhân viên đăng nhập,QR/token hợp lệ,Hiển thị thông tin vé,Partial
+TC-048,FR-18,Chặn dùng vé lần hai,Vé đã used,Quét token lần hai,Từ chối soát vé,Partial
+TC-049,FR-20,Báo cáo doanh thu,Manager/Admin,Khoảng ngày hợp lệ,Doanh thu khớp booking đã thanh toán,Partial
+TC-050,FR-21,Báo cáo tỷ lệ lấp đầy,Manager/Admin,Suất chiếu và vé đã bán,Hiển thị số ghế và tỷ lệ lấp đầy,Partial
+TC-051,FR-01,Người dùng thường truy cập admin,Customer đăng nhập,GET /admin,Server trả về 403,Yes
+TC-052,FR-08,Người dùng thường truy cập quầy vé,Customer đăng nhập,GET /staff,Server trả về 403,Yes
+TC-053,FR-09,Thanh toán thất bại không phát vé,Payment failed,Failed webhook,Không có vé hợp lệ,Partial
+TC-054,FR-19,Lưu lịch sử thanh toán,Giao dịch đã xử lý,Payment reference,Lưu mã tham chiếu và trạng thái,Partial
+TC-055,NFR-SEC,CSRF trên biểu mẫu,Client không có token,POST không token,Từ chối yêu cầu,Partial
+TC056,APP-PWA,Service worker trả về file ở scope root,Ứng dụng đã khởi động,GET /service-worker.js,HTTP 200 và Service-Worker-Allowed=/,Automated
+TC057,APP-EXCHANGE,Đổi vé tại quầy giữ nguyên vé cũ khi vé mới chưa phát hành và chỉ vô hiệu vé cũ sau khi hoàn tất,Đơn cũ đã thanh toán và còn tất cả vé hợp lệ,Đổi sang suất tương lai cùng số ghế,Đơn mới phát hành; đơn cũ chuyển exchanged và vé cũ cancelled,Automated
+TC058,PAY-RECOVERY,Thanh toán thành công đến trễ sau khi giữ ghế hết hạn,Đơn hết hạn và ghế đã được giải phóng,Webhook thanh toán thành công có chữ ký hợp lệ,Đơn chuyển cần đối soát; không phát hành vé tự động,Automated
+TC059,BR-CANCEL,Ngăn hủy và hoàn toàn bộ đơn khi một vé đã được dùng,Đơn có nhiều vé và một vé đã dùng,Khách gửi yêu cầu hủy,Backend từ chối để không hoàn tiền cho vé đã sử dụng,Automated
+TC060,PAY-SEAT-CONFLICT,Giải phóng ghế giữ khi không thể phát hành vé do xung đột dữ liệu,Đơn chờ thanh toán có ghế bị xung đột,Webhook hoặc callback xác nhận trả tiền,Đơn cần đối soát và giải phóng các ghế giữ còn lại,Automated
+TC061,SEED-ROOM,Dữ liệu mẫu có đủ hàng ghế A đến H,DB được seed lần đầu,Kiểm tra sơ đồ phòng,3 phòng có đủ 64 ghế hợp lệ,Automated
+TC062,STAFF-CANCEL,Nhân viên tiếp nhận yêu cầu hủy đơn đã thanh toán,Đơn đã thanh toán còn toàn bộ vé hợp lệ trước hạn hủy,Nhân viên gửi yêu cầu hủy tại quầy,Đơn chuyển refund_requested; quản lý xác nhận hoàn tiền sau khi hoàn thực tế,Automated

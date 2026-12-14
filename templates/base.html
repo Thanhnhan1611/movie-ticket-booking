@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#b8322b"><meta name="description" content="CINEMA - Đặt vé xem phim trực tuyến">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.webmanifest') }}">
+  <link rel="icon" href="{{ url_for('static', filename='icons/icon.svg') }}" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <title>{% block title %}CINEMA · Đặt vé xem phim{% endblock %}</title>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="{{ url_for('catalog.index') }}"><span class="brand-mark">C</span> CINEMA<span class="brand-dot">.</span></a>
+  <nav aria-label="Điều hướng chính"><a href="{{ url_for('catalog.index') }}">Phim</a><a href="{{ url_for('catalog.index') }}#how">Hướng dẫn</a>{% if g.user %}<a href="{{ url_for('booking.my_bookings') }}">Vé của tôi</a>{% endif %}</nav>
+  <div class="nav-user">
+    {% if g.user %}
+      <span class="user-name">{{ g.user['name'] }}</span>
+      {% if g.user['role'] in ['admin','manager'] %}<a class="btn btn-outline" href="{{ url_for('admin.dashboard') }}">Quản trị</a>{% elif g.user['role']=='staff' %}<a class="btn btn-outline" href="{{ url_for('staff.dashboard') }}">Quầy vé</a>{% endif %}
+      <a href="{{ url_for('auth.account') }}">Tài khoản</a>
+      <form method="post" action="{{ url_for('auth.logout') }}" class="inline-form"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="link-button">Đăng xuất</button></form>
+    {% else %}<a href="{{ url_for('auth.login') }}">Đăng nhập</a><a class="btn btn-primary" href="{{ url_for('auth.register') }}">Tạo tài khoản</a>{% endif %}
+  </div>
+</header>
+<div class="flash-wrap" aria-live="polite">{% for category,message in get_flashed_messages(with_categories=true) %}<div class="flash {{ category }}">{{ message }}<button onclick="this.parentElement.remove()" aria-label="Đóng">×</button></div>{% endfor %}</div>
+<main>{% block content %}{% endblock %}</main>
+<footer class="site-footer"><div class="footer-inner"><div><a class="brand" href="{{ url_for('catalog.index') }}"><span class="brand-mark">C</span> CINEMA<span class="brand-dot">.</span></a><p>Đặt vé dễ dàng · Chọn ghế chủ động · Trải nghiệm điện ảnh trọn vẹn.</p></div><div><strong>Hỗ trợ khách hàng</strong><p>Hotline demo: 1900 0000</p><p>Email: support@cinema.local</p></div><div><strong>Thông tin</strong><p>Hệ thống đồ án Công nghệ phần mềm</p><p>© {{ current_year }} CINEMA</p></div></div></footer>
+<script>document.querySelectorAll('[data-confirm]').forEach(el=>el.addEventListener('submit',e=>{if(!confirm(el.dataset.confirm)){e.preventDefault()}}));</script>
+{% block scripts %}{% endblock %}
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));}</script>
+</body></html>

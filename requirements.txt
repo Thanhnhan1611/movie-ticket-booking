@@ -1,0 +1,9 @@
+Flask>=3.1,<4
+Flask-WTF>=1.2.2,<2
+python-dotenv>=1.1,<2
+requests>=2.32,<3
+qrcode[pil]>=8,<9
+waitress>=3,<4
+pytest>=8,<10
+pytest-cov>=6,<7
+tzdata>=2024.1,<2027
