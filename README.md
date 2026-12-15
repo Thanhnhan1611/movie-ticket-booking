@@ -55,7 +55,7 @@ CSDL được tạo tự động tại `instance/cinema.sqlite3` khi chạy lầ
 | Nhân viên quầy | `staff@cinema.local` | `Staff123!` |
 | Khách hàng | `user@cinema.local` | `User123!` |
 
-Đây là tài khoản demo, phải thay đổi mật khẩu và `SECRET_KEY` trước khi triển khai cho người dùng thật. Không sử dụng dữ liệu demo hoặc khóa mẫu trong production.
+Các tài khoản này chỉ được tạo tự động khi `FLASK_ENV=development` (mặc định trong `.env.example`) hoặc khi đặt `SEED_DEMO_DATA=1`. Khi `FLASK_ENV=production` (hoặc giá trị khác `development`) hệ thống **không** tạo tài khoản/dữ liệu demo; hãy tạo quản trị viên đầu tiên bằng lệnh `flask --app wsgi create-admin` (xem mục 8). Không dùng dữ liệu demo hoặc khóa mẫu cho người dùng thật.
 
 ## 4. Cấu hình thanh toán
 
@@ -109,6 +109,13 @@ PayOS trong phiên bản này dùng thanh toán chuyển khoản ngân hàng/QR.
 
 Hệ số giá, tỷ lệ hoàn mặc định 80%, ngưỡng điểm thành viên và các giá trị minh họa có thể chỉnh trong trang Quản trị. Đây là tham số mặc định để demo, không phải biểu giá thương mại chính thức của một rạp cụ thể.
 
+### Bảo mật tài khoản
+
+- Đăng nhập sai quá `LOGIN_MAX_ATTEMPTS` lần (mặc định 5) trong `LOGIN_WINDOW_MINUTES` phút (mặc định 15) theo cặp email + IP sẽ bị từ chối (HTTP 429), kể cả khi sau đó nhập đúng mật khẩu. Có thêm ngưỡng chung `LOGIN_IP_MAX_ATTEMPTS` cho một IP để chặn việc thử nhiều email. Email không tồn tại cũng bị đếm và có thời gian xử lý tương đương email có thật.
+- Khi chạy sau reverse proxy (Nginx, Cloudflare...) hãy đặt `TRUSTED_PROXY_COUNT` đúng số proxy để lấy IP thật của khách; để `0` nếu chạy trực tiếp (không tin header `X-Forwarded-For`).
+- Quên mật khẩu: tối đa 3 yêu cầu/15 phút/tài khoản, liên kết đặt lại luôn dựng từ `PUBLIC_BASE_URL` (không dùng header `Host` của client), token chỉ lưu dạng băm, dùng một lần, hết hạn sau 30 phút.
+- Mật khẩu 8–128 ký tự; số điện thoại (nếu nhập) được chuẩn hóa và phải gồm 8–15 chữ số.
+
 ## 6. Phân hệ
 
 - Khách hàng: đăng ký/đăng nhập, hồ sơ, tìm phim, xem lịch chiếu, chọn ghế, giữ ghế, thanh toán, vé QR, lịch sử và yêu cầu hủy.
@@ -124,21 +131,32 @@ Cài dependencies như trên, sau đó chạy:
 python -m pytest -q
 ```
 
-Có ma trận 62 test case tại `tests/test_cases.csv`; kiểm thử tự động tại `tests/`. Một số kiểm thử phụ thuộc thời gian và cấu hình cục bộ; kết quả chạy tại máy của bạn là bằng chứng nghiệm thu cuối cùng.
+Có ma trận 82 test case tại `tests/test_cases.csv`; kiểm thử tự động tại `tests/` (`test_app.py` cho nghiệp vụ chính, `test_hardening.py` cho các lỗi đã sửa, giới hạn đăng nhập, cấu hình production và lệnh `create-admin`). Một số kiểm thử phụ thuộc thời gian và cấu hình cục bộ; kết quả chạy tại máy của bạn là bằng chứng nghiệm thu cuối cùng.
 
 ### Ghi chú kiểm chứng bản source
 
-Bản source đã được kiểm tra cú pháp Python, cú pháp template Jinja, khả năng tạo lược đồ SQLite và tính nhất quán của các endpoint được tham chiếu trong template. Bộ integration test có sẵn trong `tests/` nhưng cần được chạy trên máy đã cài đầy đủ dependencies bằng lệnh ở mục 7; môi trường tạo gói này không có Flask/Flask-WTF và không thể tải package nên chưa xác nhận được kết quả chạy integration test tại đây.
+Bản này đã được chạy `python -m pytest` với Python 3.12 trên Linux, cài đúng các gói trong `requirements.txt`: **113 test pass**. Các lỗi đã sửa so với bản trước (đường dẫn `templates/`–`static/`, lỗi 500 khi đặt vé với khách không có số điện thoại, link đặt lại mật khẩu dựng từ header `Host`) đều có test hồi quy. Xem `CHANGELOG.md`.
+
+Chưa được kiểm chứng ở đây: chạy trên Windows, thanh toán PayOS thật, giao diện trên trình duyệt/điện thoại, và tải đồng thời lớn. Kết quả chạy tại máy của bạn vẫn là bằng chứng nghiệm thu cuối cùng.
 
 ## 8. Triển khai
 
-Phục vụ local bằng `python run.py`. Khi deploy, dùng WSGI server (ví dụ Waitress):
+Phục vụ local bằng `python run.py`. Khi deploy, dùng WSGI server (ví dụ Waitress) đặt sau reverse proxy HTTPS:
 
 ```bash
-waitress-serve --listen=0.0.0.0:8000 wsgi:app
+waitress-serve --listen=127.0.0.1:8000 wsgi:app
 ```
 
-Thiết lập `SECRET_KEY` dài, bật `COOKIE_SECURE=1` khi chạy HTTPS, bảo vệ file `.env`, sao lưu SQLite và không commit dữ liệu database. SQLite phù hợp cho bản đồ án/demo trên một instance; khi triển khai đa instance hoặc tải đồng thời lớn, cần chuyển Data Access Layer sang PostgreSQL/SQL Server và kiểm thử lại transaction/concurrency.
+Checklist trước khi cho người dùng thật truy cập:
+
+1. Trong `.env` đặt `FLASK_ENV=production`. Ứng dụng sẽ từ chối khởi động nếu `SECRET_KEY` là khóa mẫu hoặc ngắn hơn 32 ký tự (tạo khóa: `python -c "import secrets; print(secrets.token_hex(32))"`) và sẽ không tạo tài khoản/dữ liệu demo.
+2. Bật `COOKIE_SECURE=1`, đặt `PUBLIC_BASE_URL` là URL HTTPS công khai, đặt `TRUSTED_PROXY_COUNT` theo số reverse proxy.
+3. Đặt `PAYMENT_PROVIDER=payos` cùng ba khóa PayOS (ở môi trường production, thiếu khóa hoặc URL không phải HTTPS sẽ làm ứng dụng không khởi động). `mock` chỉ dành cho thử nghiệm.
+4. Tạo quản trị viên đầu tiên: `flask --app wsgi create-admin` (hỏi email, họ tên, mật khẩu tối thiểu 12 ký tự). Sau đó tạo phim, phòng, suất chiếu trong trang Quản trị (không có dữ liệu mẫu ở production).
+5. Cấu hình SMTP nếu muốn gửi email đặt lại mật khẩu; không có SMTP thì liên kết chỉ được in ra terminal ở môi trường development.
+6. Bảo vệ file `.env`, sao lưu SQLite định kỳ (`instance/cinema.sqlite3`, kèm các file `-wal`/`-shm` nếu sao chép khi ứng dụng đang chạy; ưu tiên dùng `sqlite3 ... ".backup"`), và không commit dữ liệu database.
+
+SQLite phù hợp cho bản đồ án/demo trên một instance; khi triển khai đa instance hoặc tải đồng thời lớn, cần chuyển Data Access Layer sang PostgreSQL/SQL Server và kiểm thử lại transaction/concurrency.
 
 ## 9. Cấu trúc chính
 
@@ -150,6 +168,7 @@ cinema/
   db.py          # kết nối, seed dữ liệu mẫu
   security.py    # authentication/authorization helpers và audit
   utils.py       # thời gian, định dạng, quy tắc tiện ích
+  cli.py         # lệnh flask create-admin
 templates/       # giao diện Jinja2
 static/          # CSS, PWA manifest, service worker, icon PNG/SVG
 tests/           # automated tests và test case matrix
@@ -164,5 +183,5 @@ wsgi.py           # WSGI entrypoint
 - Bản local mặc định dùng SQLite và dữ liệu demo.
 - PayOS chỉ hoạt động sau khi chủ dự án tự cấu hình thông tin kênh thanh toán và webhook công khai; chưa thể kiểm chứng giao dịch tiền thật chỉ bằng source code.
 - Hoàn tiền là quy trình có người quản lý xác nhận mã tham chiếu, không phải chuyển tiền tự động.
+- Giới hạn đăng nhập lưu trong SQLite của một instance; khi chạy nhiều instance hoặc cần bảo vệ mạnh hơn nên dùng thêm rate limit ở reverse proxy/WAF. Phiên đăng nhập là cookie ký phía client nên đổi mật khẩu chưa tự đăng xuất các thiết bị khác.
 - Mã nguồn phù hợp làm đồ án học phần và demo; trước khi vận hành thương mại cần review bảo mật độc lập, quy trình backup, logging/monitoring, xử lý riêng tư dữ liệu và kiểm thử tải.
-"# movie-ticket-booking" 

@@ -61,3 +61,23 @@ TC059,BR-CANCEL,Ngăn hủy và hoàn toàn bộ đơn khi một vé đã đư�
 TC060,PAY-SEAT-CONFLICT,Giải phóng ghế giữ khi không thể phát hành vé do xung đột dữ liệu,Đơn chờ thanh toán có ghế bị xung đột,Webhook hoặc callback xác nhận trả tiền,Đơn cần đối soát và giải phóng các ghế giữ còn lại,Automated
 TC061,SEED-ROOM,Dữ liệu mẫu có đủ hàng ghế A đến H,DB được seed lần đầu,Kiểm tra sơ đồ phòng,3 phòng có đủ 64 ghế hợp lệ,Automated
 TC062,STAFF-CANCEL,Nhân viên tiếp nhận yêu cầu hủy đơn đã thanh toán,Đơn đã thanh toán còn toàn bộ vé hợp lệ trước hạn hủy,Nhân viên gửi yêu cầu hủy tại quầy,Đơn chuyển refund_requested; quản lý xác nhận hoàn tiền sau khi hoàn thực tế,Automated
+TC063,REG-ROUTE,Ứng dụng tìm thấy templates và static khi chạy từ thư mục gốc dự án,Ứng dụng khởi động bình thường,"GET /, /static/style.css, /service-worker.js, /login","Tất cả trả về 200, không lỗi TemplateNotFound",Automated
+TC064,REG-PHONE,Khách không nhập số điện thoại vẫn giữ ghế được,"Khách đăng ký không có SĐT, đã đăng nhập",POST /book/<id> seats=A01,"Chuyển sang trang thanh toán, buyer_phone lưu chuỗi rỗng",Automated
+TC065,FR-AUTH-REG,Đăng ký trùng email báo lỗi rõ ràng,Email đã tồn tại,POST /register cùng email hai lần,Thông báo email hoặc SĐT đã được sử dụng,Automated
+TC066,FR-AUTH-REG,Từ chối số điện thoại hoặc mật khẩu sai định dạng,Chưa đăng nhập,"SĐT 'abc', '12345', 20 chữ số; mật khẩu 129 ký tự","Thông báo thông tin chưa hợp lệ, không tạo tài khoản",Automated
+TC067,FR-AUTH-REG,Chuẩn hóa số điện thoại khi đăng ký,Chưa đăng nhập,SĐT '0988 123-456',Lưu 0988123456,Automated
+TC068,SEC-LOGIN,Khóa đăng nhập sau 5 lần sai liên tiếp,Tài khoản tồn tại,5 lần sai mật khẩu rồi nhập đúng,Lần tiếp theo trả HTTP 429 dù mật khẩu đúng,Automated
+TC069,SEC-LOGIN,"Khóa theo cặp email và IP, không khóa người khác",Một IP đã bị khóa,"Đăng nhập từ IP khác, hoặc email khác cùng IP",Đăng nhập thành công,Automated
+TC070,SEC-LOGIN,Đăng nhập đúng xóa bộ đếm thất bại; bản ghi cũ hết hạn,Đã có vài lần sai,"4 lần sai, 1 lần đúng, 4 lần sai nữa; bản ghi quá 15 phút",Không bị khóa,Automated
+TC071,SEC-LOGIN,Email không tồn tại cũng bị giới hạn; giới hạn theo IP,Không có tài khoản ghost,Nhiều lần đăng nhập email lạ; vượt ngưỡng IP,Trả HTTP 429,Automated
+TC072,SEC-PROXY,Chỉ tin X-Forwarded-For khi cấu hình TRUSTED_PROXY_COUNT,Có header X-Forwarded-For,TRUSTED_PROXY_COUNT=0 và 1,IP ghi nhận là 127.0.0.1 và 9.9.9.9 tương ứng,Automated
+TC073,SEC-CONFIG,Môi trường không phải local từ chối SECRET_KEY yếu hoặc mẫu,FLASK_ENV=production hoặc staging,SECRET_KEY mẫu hoặc ngắn hơn 32 ký tự,"Ứng dụng không khởi động, báo lỗi rõ ràng",Automated
+TC074,SEC-CONFIG,Production không seed tài khoản demo,"FLASK_ENV=production, SEED_DEMO_DATA chưa đặt",Khởi động với DB mới,"Không có user, không có suất chiếu; cấu hình nghiệp vụ vẫn có",Automated
+TC075,SEC-CONFIG,SEED_DEMO_DATA điều khiển được việc seed,DB mới,SEED_DEMO_DATA=False / True,Không seed / seed 4 tài khoản demo,Automated
+TC076,SEC-CONFIG,PayOS ở production cần đủ khóa và HTTPS; từ chối provider lạ,FLASK_ENV=production,"Thiếu khóa, URL http, PAYMENT_PROVIDER=stripe","Ứng dụng không khởi động, báo lỗi rõ ràng",Automated
+TC077,OPS-ADMIN,Lệnh create-admin tạo quản trị viên đầu tiên,"Production, DB không có user",flask --app wsgi create-admin,Tạo admin đăng nhập được; từ chối mật khẩu dưới 12 ký tự và email trùng,Automated
+TC078,OPS-MIGRATE,DB cũ thiếu bảng login_attempts được tự nâng cấp,DB tạo từ phiên bản trước,Khởi động ứng dụng,"Bảng login_attempts được tạo, ứng dụng chạy bình thường",Automated
+TC079,SEC-RESET,Liên kết đặt lại mật khẩu không dùng header Host của client,Tài khoản tồn tại,POST /forgot-password với Host: evil.example,Liên kết trong email dựng từ PUBLIC_BASE_URL,Automated
+TC080,SEC-RESET,Giới hạn 3 yêu cầu đặt lại mật khẩu / 15 phút / tài khoản,Tài khoản tồn tại,Gửi 5 yêu cầu liên tiếp,Chỉ 3 email được gửi; phản hồi vẫn giống nhau,Automated
+TC081,SEC-RESET,Từ chối mật khẩu mới quá dài khi đặt lại,Có token hợp lệ,Mật khẩu 129 ký tự,"Báo lỗi, mật khẩu cũ giữ nguyên",Automated
+TC082,SEC-CONFIG,Trang đăng nhập không lộ tài khoản demo ngoài môi trường local,"FLASK_ENV=production, SEED_DEMO_DATA=1",GET /login,Không hiển thị email/mật khẩu demo,Automated

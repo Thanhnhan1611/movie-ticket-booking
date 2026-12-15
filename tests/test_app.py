@@ -649,7 +649,7 @@ def test_service_worker_is_available_at_root_scope(client):
     response = client.get("/service-worker.js")
     assert response.status_code == 200
     assert response.headers["Service-Worker-Allowed"] == "/"
-    assert "cinema-static-v2" in response.get_data(as_text=True)
+    assert "cinema-static-v3" in response.get_data(as_text=True)
 
 
 def test_staff_can_exchange_ticket_and_old_ticket_is_invalidated(client, conn):

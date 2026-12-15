@@ -1,1 +1,19 @@
-{% extends 'base.html' %}{% block title %}Tài khoản · CINEMA{% endblock %}{% block content %}<section class="section narrow"><span class="eyebrow">MY PROFILE</span><h1>Tài khoản</h1><div class="admin-panel"><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><label>Họ tên<input name="name" value="{{ user['name'] }}" required maxlength="120"></label><label>Email<input value="{{ user['email'] }}" disabled></label><label>Số điện thoại<input value="{{ user['phone'] or '' }}" disabled></label><label>Ngày sinh<input type="date" name="date_of_birth" value="{{ user['date_of_birth'] or '' }}"></label><button class="btn btn-primary">Lưu hồ sơ</button></form><div class="member-card"><span>HẠNG THÀNH VIÊN</span><strong>{{ user['member_tier'] }}</strong><p>{{ user['points'] }} điểm tích lũy</p></div></div></section>{% endblock %}
+{% extends 'base.html' %}{% block title %}Tài khoản · CINEMA{% endblock %}
+{% block content %}
+<section class="section">
+  <h1>Tài khoản của bạn</h1>
+  <p class="muted">Cập nhật thông tin cá nhân và xem hạng thành viên.</p>
+  <div class="account-grid">
+    <div class="admin-panel">
+      <form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label>Họ tên<input name="name" value="{{ user['name'] }}" required maxlength="120"></label>
+        <label>Email<input value="{{ user['email'] }}" disabled></label>
+        <label>Số điện thoại<input value="{{ user['phone'] or '' }}" disabled></label>
+        <label>Ngày sinh<input type="date" name="date_of_birth" value="{{ user['date_of_birth'] or '' }}"></label>
+        <button class="btn btn-primary">Lưu hồ sơ</button>
+      </form>
+    </div>
+    <div class="member-card"><div><span>Hạng thành viên</span><strong>{{ user['member_tier'] }}</strong></div><p>{{ user['points'] }} điểm tích lũy</p></div>
+  </div>
+</section>
+{% endblock %}

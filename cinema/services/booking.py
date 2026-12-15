@@ -147,7 +147,7 @@ def create_booking(
         if not buyer_name:
             buyer_name = user["name"] if user else "Khách mua tại quầy"
         buyer_email = buyer_email or (user["email"] if user else "")
-        buyer_phone = buyer_phone or (user["phone"] if user else "")
+        buyer_phone = buyer_phone or ((user["phone"] or "") if user else "")
         buyer_birth_date = buyer_birth_date or (user["date_of_birth"] if user else "")
         _age_is_allowed(show["age_rating"], buyer_birth_date, datetime.fromisoformat(show["starts_at"]), guardian_name or "")
 

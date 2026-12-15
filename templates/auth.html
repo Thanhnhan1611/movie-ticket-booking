@@ -1,2 +1,38 @@
 {% extends 'base.html' %}{% block title %}{{ 'Tạo tài khoản' if mode=='register' else 'Đăng nhập' }} · CINEMA{% endblock %}
-{% block content %}<section class="auth-shell"><div class="auth-art"><span class="eyebrow">WELCOME TO CINEMA</span><h1>Đêm nay,<br><em>mình đi xem phim.</em></h1><p>Chọn bộ phim, chọn chiếc ghế và để câu chuyện bắt đầu.</p></div><div class="auth-card"><span class="eyebrow">YOUR ACCOUNT</span><h2>{{ 'Tạo tài khoản mới' if mode=='register' else 'Chào mừng trở lại' }}</h2><p class="muted">{{ 'Đăng ký để đặt vé và lưu lịch sử xem phim.' if mode=='register' else 'Đăng nhập để tiếp tục đặt vé.' }}</p><form method="post" class="form-stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% if mode=='register' %}<label>Họ và tên<input name="name" required maxlength="120" autocomplete="name"></label><label>Ngày sinh<input name="date_of_birth" type="date"></label>{% endif %}<label>Email<input name="email" type="email" required autocomplete="email"></label>{% if mode=='register' %}<label>Số điện thoại<input name="phone" type="tel" maxlength="20"></label>{% endif %}<label>Mật khẩu<input name="password" type="password" required minlength="8" autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}"></label><button class="btn btn-primary">{{ 'Tạo tài khoản' if mode=='register' else 'Đăng nhập' }} →</button></form><p class="switch-auth">{% if mode=='register' %}Đã có tài khoản? <a href="{{ url_for('auth.login') }}">Đăng nhập</a>{% else %}Chưa có tài khoản? <a href="{{ url_for('auth.register') }}">Đăng ký ngay</a><br><a href="{{ url_for('auth.forgot_password') }}">Quên mật khẩu?</a>{% endif %}</p>{% if mode=='login' %}<div class="demo-creds"><b>Tài khoản trải nghiệm</b><span>Quản trị: admin@cinema.local / Admin123!</span><span>Quản lý: manager@cinema.local / Manager123!</span><span>Nhân viên: staff@cinema.local / Staff123!</span><span>Khách hàng: user@cinema.local / User123!</span></div>{% endif %}</div></section>{% endblock %}
+{% block content %}
+<section class="auth-shell">
+  <div class="auth-art">
+    <h1>Đêm nay,<em>mình đi xem phim.</em></h1>
+    <p>Chọn bộ phim, chọn chiếc ghế và để câu chuyện bắt đầu.</p>
+    <ul class="auth-perks">
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9a3 3 0 0 0 0 6v3h16v-3a3 3 0 0 0 0-6V6H4z"/><path d="M14 6v12" stroke-dasharray="2 3"/></svg>Vé điện tử QR, quét là vào rạp</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>Tự chọn ghế trên sơ đồ phòng chiếu</li>
+      <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Tích điểm và nâng hạng thành viên</li>
+    </ul>
+  </div>
+  <div class="auth-panel">
+    <div class="auth-card">
+      <h2>{{ 'Tạo tài khoản mới' if mode=='register' else 'Chào mừng trở lại' }}</h2>
+      <p class="muted">{{ 'Đăng ký để đặt vé và lưu lịch sử xem phim.' if mode=='register' else 'Đăng nhập để tiếp tục đặt vé.' }}</p>
+      <form method="post" class="form-stack">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if mode=='register' %}<label>Họ và tên<input name="name" required maxlength="120" autocomplete="name"></label><label>Ngày sinh<input name="date_of_birth" type="date"></label>{% endif %}
+        <label>Email<input name="email" type="email" required autocomplete="email"></label>
+        {% if mode=='register' %}<label>Số điện thoại<input name="phone" type="tel" maxlength="20"></label>{% endif %}
+        <label>Mật khẩu<input name="password" type="password" required minlength="8" maxlength="128" autocomplete="{{ 'new-password' if mode=='register' else 'current-password' }}"></label>
+        <button class="btn btn-primary btn-wide">{{ 'Tạo tài khoản' if mode=='register' else 'Đăng nhập' }}</button>
+      </form>
+      <p class="switch-auth">{% if mode=='register' %}Đã có tài khoản? <a href="{{ url_for('auth.login') }}">Đăng nhập</a>{% else %}Chưa có tài khoản? <a href="{{ url_for('auth.register') }}">Đăng ký ngay</a><br><a href="{{ url_for('auth.forgot_password') }}">Quên mật khẩu?</a>{% endif %}</p>
+      {% if mode=='login' and show_demo_credentials %}
+      <div class="demo-creds"><b>Tài khoản trải nghiệm (bấm để điền)</b>
+        <button type="button" class="demo-fill" data-email="admin@cinema.local" data-pass="Admin123!">Quản trị · admin@cinema.local</button>
+        <button type="button" class="demo-fill" data-email="manager@cinema.local" data-pass="Manager123!">Quản lý · manager@cinema.local</button>
+        <button type="button" class="demo-fill" data-email="staff@cinema.local" data-pass="Staff123!">Nhân viên · staff@cinema.local</button>
+        <button type="button" class="demo-fill" data-email="user@cinema.local" data-pass="User123!">Khách hàng · user@cinema.local</button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script>document.querySelectorAll('.demo-fill').forEach(b=>b.addEventListener('click',()=>{const f=b.closest('.auth-card').querySelector('form');f.email.value=b.dataset.email;f.password.value=b.dataset.pass;f.password.focus();}));</script>{% endblock %}
