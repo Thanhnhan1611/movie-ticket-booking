@@ -2,7 +2,7 @@
 {% block title %}Đổi vé tại quầy · CINEMA{% endblock %}
 {% block content %}
 <section class="section narrow">
-  <span class="eyebrow">TICKET EXCHANGE</span>
+  
   <h1>Đổi vé <em>tại quầy.</em></h1>
   <div class="admin-panel">
     <h2>Vé hiện tại · {{ old_booking['code'] }}</h2>
@@ -12,8 +12,8 @@
   </div>
 
   {% if draft and target %}
-    <div class="admin-panel" style="margin-top:20px">
-      <span class="eyebrow">REVIEW EXCHANGE</span>
+    <div class="admin-panel" style="margin-top:24px">
+      
       <h2>Kiểm tra chênh lệch</h2>
       <p>Suất mới: <b>{{ target['movie_title'] }}</b> · {{ target['starts_at']|replace('T',' ') }} · {{ target['room_name'] }} · {{ target['format'] }}</p>
       <p>Ghế mới:
@@ -40,7 +40,7 @@
       <a class="back-link" href="{{ url_for('staff.verify') }}">Quay lại tra cứu vé</a>
     </div>
   {% else %}
-    <div class="admin-panel" style="margin-top:20px">
+    <div class="admin-panel" style="margin-top:24px">
       <h2>Chọn suất chiếu mới</h2>
       <p class="muted">Chọn đúng {{ old_tickets|length }} ghế ở suất chiếu mới. Hệ thống chỉ vô hiệu vé cũ sau khi phát hành vé mới thành công.</p>
       <form method="post" id="exchangeForm">
@@ -54,10 +54,9 @@
           </select>
         </label>
         <div id="exchangeSeatArea" hidden>
-          <div class="screen-wrap"><div class="screen"></div><small>MÀN HÌNH</small></div>
-          <div id="exchangeSeatMap" class="seat-map"></div>
+          <div class="seat-stage"><div class="seat-stage-inner"><div class="screen-wrap"><div class="screen"></div><small>Màn hình</small></div><div id="exchangeSeatMap" class="seat-map"></div></div></div>
           <p id="exchangeSeatCount" class="muted">Đã chọn 0/{{ old_tickets|length }} ghế.</p>
-          <button class="btn btn-primary full-width" type="submit">Giữ ghế mới và xem chênh lệch →</button>
+          <button class="btn btn-primary full-width" type="submit">Giữ ghế mới và xem chênh lệch</button>
         </div>
       </form>
     </div>

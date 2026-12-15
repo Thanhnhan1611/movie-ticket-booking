@@ -1,1 +1,19 @@
-{% extends 'base.html' %}{% block title %}Biên nhận {{ invoice['invoice_number'] }} · CINEMA{% endblock %}{% block content %}<section class="section narrow"><article class="invoice-card"><div class="invoice-head"><div class="ticket-brand">CINEMA<span>.</span></div><span class="status-pill paid">ĐÃ THANH TOÁN</span></div><h1>Biên nhận <em>điện tử.</em></h1><p class="muted">Số biên nhận: <strong>{{ invoice['invoice_number'] }}</strong></p><p class="muted">Ngày phát hành: {{ invoice['issued_at']|replace('T',' ') }}</p><hr><div class="invoice-grid"><span>Khách hàng</span><b>{{ invoice['buyer_name'] }}</b><span>Email</span><b>{{ invoice['buyer_email'] or '—' }}</b><span>Phim</span><b>{{ booking['movie_title'] }}</b><span>Suất chiếu</span><b>{{ booking['starts_at']|replace('T',' ') }} · {{ booking['room_name'] }}</b><span>Phương thức</span><b>{{ 'Tiền mặt tại quầy' if invoice['payment_method']=='cash' else 'Chuyển khoản PayOS' if invoice['payment_method']=='bank_transfer' else invoice['payment_method'] }}</b></div><hr><div class="total-line"><span>Tạm tính</span><b>{{ money(invoice['subtotal']) }}</b></div><div class="total-line"><span>Giảm giá</span><b>- {{ money(invoice['discount']) }}</b></div><div class="total-line"><strong>Tổng thanh toán</strong><strong>{{ money(invoice['total']) }}</strong></div><p class="fine-print">Biên nhận giao dịch nội bộ do CINEMA phát hành, không thay thế hóa đơn điện tử/chứng từ thuế của đơn vị kinh doanh.</p><button class="btn btn-primary" onclick="window.print()">In / Lưu PDF</button></article></section>{% endblock %}
+{% extends 'base.html' %}{% block title %}Biên nhận {{ invoice['invoice_number'] }} · CINEMA{% endblock %}
+{% block content %}
+<section class="section narrow">
+  <article class="invoice-card">
+    <div class="invoice-head"><div class="ticket-brand"><span>CINEMA.</span></div><span class="status-pill paid">Đã thanh toán</span></div>
+    <h1>Biên nhận <em>điện tử.</em></h1>
+    <p class="muted">Số biên nhận: <strong>{{ invoice['invoice_number'] }}</strong></p>
+    <p class="muted">Ngày phát hành: {{ invoice['issued_at']|replace('T',' ') }}</p>
+    <hr>
+    <div class="invoice-grid"><span>Khách hàng</span><b>{{ invoice['buyer_name'] }}</b><span>Email</span><b>{{ invoice['buyer_email'] or '—' }}</b><span>Phim</span><b>{{ booking['movie_title'] }}</b><span>Suất chiếu</span><b>{{ booking['starts_at']|replace('T',' ') }} · {{ booking['room_name'] }}</b><span>Phương thức</span><b>{{ 'Tiền mặt tại quầy' if invoice['payment_method']=='cash' else 'Chuyển khoản PayOS' if invoice['payment_method']=='bank_transfer' else invoice['payment_method'] }}</b></div>
+    <hr>
+    <div class="total-line"><span>Tạm tính</span><b>{{ money(invoice['subtotal']) }}</b></div>
+    <div class="total-line"><span>Giảm giá</span><b>- {{ money(invoice['discount']) }}</b></div>
+    <div class="total-line"><strong>Tổng thanh toán</strong><strong>{{ money(invoice['total']) }}</strong></div>
+    <p class="fine-print">Biên nhận giao dịch nội bộ do CINEMA phát hành, không thay thế hóa đơn điện tử hoặc chứng từ thuế của đơn vị kinh doanh.</p>
+    <button class="btn btn-primary" onclick="window.print()">In / Lưu PDF</button>
+  </article>
+</section>
+{% endblock %}

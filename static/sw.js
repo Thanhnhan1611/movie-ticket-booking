@@ -1,4 +1,4 @@
-const CACHE = 'cinema-static-v2';
+const CACHE = 'cinema-static-v3';
 const STATIC_ASSETS = [
   '/static/style.css',
   '/static/manifest.webmanifest',

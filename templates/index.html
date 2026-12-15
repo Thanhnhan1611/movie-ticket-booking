@@ -1,11 +1,77 @@
 {% extends 'base.html' %}{% block title %}CINEMA · Phim đang chiếu{% endblock %}
 {% block content %}
 <section class="hero">
- <div class="hero-copy"><span class="eyebrow">YOUR MOVIE, YOUR MOMENT</span><h1>Một vé xem phim.<br><em>Ngàn cảm xúc.</em></h1><p>Khám phá những bộ phim đang chiếu, chọn chỗ ngồi yêu thích và nhận vé điện tử chỉ trong vài bước.</p><a class="btn btn-primary" href="#movies">Khám phá phim <span>→</span></a></div>
- <div class="hero-art"><div class="hero-art-card"><span>NOW SHOWING</span><div class="film-reel">C</div><strong>LIGHTS · CAMERA · ACTION</strong><small>THE CINEMA EXPERIENCE</small></div><div class="hero-bottom">PREMIUM SCREENING EXPERIENCE <span>EST. 2026</span></div></div>
+  {% if movies and movies[0]['poster'] %}<img class="hero-bg" src="{{ movies[0]['poster'] }}" alt="" aria-hidden="true" onerror="this.remove()">{% endif %}
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <h1>Một vé xem phim.<em>Ngàn cảm xúc.</em></h1>
+      <p>Chọn bộ phim bạn thích, chọn đúng chiếc ghế mình muốn và nhận vé điện tử chỉ trong vài phút.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#movies">Xem phim đang chiếu</a>
+        <a class="btn btn-outline" href="#how">Cách đặt vé</a>
+      </div>
+      <ul class="hero-perks">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Tự chọn ghế trên sơ đồ</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Giữ chỗ {{ hold_minutes|default(10) }} phút</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>Vé QR trên điện thoại</li>
+      </ul>
+    </div>
+    {% if movies %}
+    <div class="poster-fan" aria-label="Phim nổi bật">
+      {% for movie in movies[:3] %}
+      <a class="fan-card fan-{{ loop.index }}" href="{{ url_for('catalog.movie_detail',movie_id=movie['id']) }}" aria-label="{{ movie['title'] }}">
+        <span class="poster-fallback">{{ movie['title'] }}</span>
+        {% if movie['poster'] %}<img src="{{ movie['poster'] }}" alt="" onerror="this.remove()">{% endif %}
+        <span class="fan-title">{{ movie['title'] }}</span>
+      </a>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="marquee" aria-hidden="true"></div>
 </section>
-<section class="section" id="movies"><div class="section-heading"><div><span class="eyebrow">CHOOSE YOUR STORY</span><h2>Phim đang chiếu</h2></div><form class="search-form" method="get"><input name="q" value="{{ search }}" placeholder="Tìm tên phim, thể loại…"><select name="genre"><option value="">Tất cả thể loại</option>{% for item in genres %}<option value="{{ item['genre'] }}" {% if genre==item['genre'] %}selected{% endif %}>{{ item['genre'] }}</option>{% endfor %}</select><button class="btn btn-primary">Tìm phim</button></form></div>
- {% if movies %}<div class="movie-grid">{% for movie in movies %}<article class="movie-card"><a href="{{ url_for('catalog.movie_detail',movie_id=movie['id']) }}" class="poster-wrap">{% if movie['poster'] %}<img src="{{ movie['poster'] }}" alt="Poster {{ movie['title'] }}" loading="lazy">{% else %}<div class="poster-placeholder">CINEMA</div>{% endif %}<span class="age-tag">{{ movie['age_rating'] }}</span><span class="poster-overlay">XEM CHI TIẾT →</span></a><div class="movie-card-copy"><span class="movie-genre">{{ movie['genre'] }} · {{ movie['duration'] }} phút</span><h3><a href="{{ url_for('catalog.movie_detail',movie_id=movie['id']) }}">{{ movie['title'] }}</a></h3><p>{{ movie['language'] }}</p></div></article>{% endfor %}</div>{% else %}<div class="empty">Không tìm thấy phim phù hợp. Thử thay đổi từ khóa hoặc thể loại.</div>{% endif %}
+
+<section class="section" id="movies">
+  <div class="section-heading">
+    <div><h2>Phim đang chiếu</h2><p class="muted">Chọn một bộ phim để xem suất chiếu và đặt ghế.</p></div>
+    <form class="search-form" method="get" action="#movies">
+      <input name="q" value="{{ search }}" placeholder="Tìm tên phim, thể loại…" aria-label="Tìm phim">
+      <select name="genre" aria-label="Thể loại"><option value="">Tất cả thể loại</option>{% for item in genres %}<option value="{{ item['genre'] }}" {% if genre==item['genre'] %}selected{% endif %}>{{ item['genre'] }}</option>{% endfor %}</select>
+      <button class="btn btn-primary">Tìm phim</button>
+    </form>
+  </div>
+  {% if movies %}
+  <div class="movie-grid">
+    {% for movie in movies %}
+    <article class="movie-card">
+      <a href="{{ url_for('catalog.movie_detail',movie_id=movie['id']) }}" class="poster-wrap" aria-label="Xem chi tiết {{ movie['title'] }}">
+        <span class="poster-fallback">{{ movie['title'] }}</span>
+        {% if movie['poster'] %}<img src="{{ movie['poster'] }}" alt="Poster {{ movie['title'] }}" loading="lazy" onerror="this.remove()">{% endif %}
+        <span class="age-tag age-{{ movie['age_rating']|lower }}">{{ movie['age_rating'] }}</span>
+        <span class="poster-overlay">Xem chi tiết</span>
+      </a>
+      <div class="movie-card-copy">
+        <span class="movie-genre">{{ movie['genre'] }}</span>
+        <h3><a href="{{ url_for('catalog.movie_detail',movie_id=movie['id']) }}">{{ movie['title'] }}</a></h3>
+        <p class="movie-meta-line">
+          <span class="meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ movie['duration'] }} phút</span>
+          <span class="meta-chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h9M8.5 3v2M6 15c3-1.5 5-4.5 5.5-10M7 11c1 2 3 3.5 5 4M12 20l4.5-10L21 20M13.5 17h6"/></svg>{{ movie['language'] }}</span>
+        </p>
+      </div>
+      <a class="btn btn-outline btn-small" href="{{ url_for('catalog.movie_detail',movie_id=movie['id']) }}">Đặt vé</a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}<div class="empty">Không tìm thấy phim phù hợp. Hãy thử đổi từ khóa hoặc chọn thể loại khác.</div>{% endif %}
 </section>
-<section class="steps-band" id="how"><div><b>01</b><strong>Chọn bộ phim</strong><span>Khám phá nội dung và lịch chiếu.</span></div><div><b>02</b><strong>Chọn vị trí</strong><span>Chọn ghế yêu thích trên sơ đồ.</span></div><div><b>03</b><strong>Thanh toán</strong><span>Hoàn tất đơn trong thời gian giữ ghế.</span></div><div><b>04</b><strong>Nhận vé điện tử</strong><span>Quét QR khi đến rạp.</span></div></section>
+
+<section class="steps-band" id="how">
+  <h2>Đặt vé chỉ với bốn bước</h2>
+  <ol class="steps-list">
+    <li><strong>Chọn phim</strong><span>Xem nội dung, thời lượng và lịch chiếu.</span></li>
+    <li><strong>Chọn ghế</strong><span>Tự chọn vị trí ưa thích trên sơ đồ phòng chiếu.</span></li>
+    <li><strong>Thanh toán</strong><span>Hoàn tất đơn trong thời gian giữ ghế.</span></li>
+    <li><strong>Nhận vé điện tử</strong><span>Đưa mã QR cho nhân viên khi đến rạp.</span></li>
+  </ol>
+</section>
 {% endblock %}

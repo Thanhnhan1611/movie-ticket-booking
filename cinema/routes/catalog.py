@@ -32,7 +32,7 @@ def movie_detail(movie_id):
     movie = conn.execute("SELECT * FROM movies WHERE id=? AND status!='hidden'", (movie_id,)).fetchone()
     if not movie:
         abort(404)
-    shows = conn.execute("""SELECT s.*,r.name room_name FROM showtimes s JOIN rooms r ON r.id=s.room_id
+    shows = conn.execute("""SELECT s.*,r.name room_name,r.format FROM showtimes s JOIN rooms r ON r.id=s.room_id
                             WHERE s.movie_id=? AND s.status='open' AND s.starts_at>? ORDER BY s.starts_at""",
                          (movie_id, now().isoformat(timespec="minutes"))).fetchall()
     return render_template("movie.html", movie=movie, shows=shows)

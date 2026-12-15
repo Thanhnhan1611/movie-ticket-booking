@@ -1,1 +1,4 @@
-{% extends 'base.html' %}{% block title %}Lỗi {{ code }} · CINEMA{% endblock %}{% block content %}<section class="empty-page"><span class="eyebrow">CINEMA · {{ code }}</span><h1>{{ code }}</h1><h2>{{ message }}</h2><a class="btn btn-primary" href="{{ url_for('catalog.index') }}">Về trang chủ</a></section>{% endblock %}
+{% extends 'base.html' %}{% block title %}Lỗi {{ code }} · CINEMA{% endblock %}
+{% block content %}
+<section class="empty-page"><h1>{{ code }}</h1><h2>{{ message }}</h2><a class="btn btn-primary" href="{{ url_for('catalog.index') }}">Về trang chủ</a></section>
+{% endblock %}

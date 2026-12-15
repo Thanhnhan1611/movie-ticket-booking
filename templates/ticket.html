@@ -1,1 +1,25 @@
-{% extends 'base.html' %}{% block title %}Vé điện tử · {{ booking['code'] }}{% endblock %}{% block content %}<section class="ticket-page"><div class="success-mark">✓</div><span class="eyebrow">YOUR E-TICKET IS READY</span><h1>Chúc bạn xem phim <em>vui vẻ!</em></h1><p class="muted">Mã đặt vé {{ booking['code'] }} · {{ booking['movie_title'] }}</p>{% for ticket in tickets %}<article class="e-ticket"><div class="e-ticket-main"><div class="ticket-brand">CINEMA<span>.</span><span class="status-pill {{ ticket['status'] }}">{{ 'ĐÃ SỬ DỤNG' if ticket['status']=='used' else 'VÉ HỢP LỆ' if ticket['status']=='valid' else ticket['status'] }}</span></div><h2>{{ booking['movie_title'] }}</h2><div class="ticket-info"><div><small>NGÀY & GIỜ</small><b>{{ booking['starts_at']|replace('T',' ') }}</b></div><div><small>PHÒNG CHIẾU</small><b>{{ booking['room_name'] }} · {{ booking['format'] }}</b></div><div><small>VỊ TRÍ GHẾ</small><b>{{ ticket['seat_label'] }}</b></div><div><small>KHÁCH HÀNG</small><b>{{ booking['buyer_name'] }}</b></div></div><div class="ticket-code"><small>MÃ VÉ</small><strong>{{ ticket['token'][:14]|upper }}</strong></div></div><div class="e-ticket-stub"><img src="{{ qr_codes[ticket['seat_label']] }}" alt="QR vé {{ ticket['seat_label'] }}" width="130" height="130"><small>SCAN AT CINEMA</small><strong>{{ ticket['seat_label'] }}</strong><span>{{ booking['code'] }}</span></div></article>{% endfor %}<div class="ticket-actions"><button class="btn btn-primary" onclick="window.print()">In vé / Lưu PDF</button><a class="btn btn-outline" href="{{ url_for('booking.invoice',booking_id=booking['id']) }}">Xem biên nhận</a><a class="btn btn-outline" href="{{ url_for('booking.my_bookings') }}">Lịch sử đặt vé</a></div></section>{% endblock %}
+{% extends 'base.html' %}{% block title %}Vé điện tử · {{ booking['code'] }}{% endblock %}
+{% block content %}
+<section class="ticket-page">
+  <div class="success-mark" aria-hidden="true">✓</div>
+  <h1>Chúc bạn xem phim <em>vui vẻ!</em></h1>
+  <p class="muted">Mã đặt vé {{ booking['code'] }} · {{ booking['movie_title'] }}</p>
+  {% for ticket in tickets %}
+  <article class="e-ticket">
+    <div class="e-ticket-main">
+      <div class="ticket-brand"><span>CINEMA.</span><span class="status-pill {{ ticket['status'] }}">{{ 'Đã sử dụng' if ticket['status']=='used' else 'Vé hợp lệ' if ticket['status']=='valid' else ticket['status'] }}</span></div>
+      <h2>{{ booking['movie_title'] }}</h2>
+      <div class="ticket-info">
+        <div><small>Ngày và giờ</small><b>{{ booking['starts_at'][11:16] }} · {{ booking['starts_at'][8:10] }}/{{ booking['starts_at'][5:7] }}/{{ booking['starts_at'][0:4] }}</b></div>
+        <div><small>Phòng chiếu</small><b>{{ booking['room_name'] }} · {{ booking['format'] }}</b></div>
+        <div><small>Vị trí ghế</small><b>{{ ticket['seat_label'] }}</b></div>
+        <div><small>Khách hàng</small><b>{{ booking['buyer_name'] }}</b></div>
+      </div>
+      <div class="ticket-code"><small>Mã vé</small><strong>{{ ticket['token'][:14]|upper }}</strong></div>
+    </div>
+    <div class="e-ticket-stub"><img src="{{ qr_codes[ticket['seat_label']] }}" alt="QR vé {{ ticket['seat_label'] }}" width="160" height="160"><small>Quét mã tại rạp</small><strong>{{ ticket['seat_label'] }}</strong><span>{{ booking['code'] }}</span></div>
+  </article>
+  {% endfor %}
+  <div class="ticket-actions"><button class="btn btn-primary" onclick="window.print()">In vé / Lưu PDF</button><a class="btn btn-outline" href="{{ url_for('booking.invoice',booking_id=booking['id']) }}">Xem biên nhận</a><a class="btn btn-outline" href="{{ url_for('booking.my_bookings') }}">Lịch sử đặt vé</a></div>
+</section>
+{% endblock %}

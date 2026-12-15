@@ -60,6 +60,13 @@ def init_db():
     for key, (value, description) in defaults.items():
         conn.execute("INSERT OR IGNORE INTO settings(key,value,description) VALUES(?,?,?)", (key, value, description))
 
+    if current_app.config.get("SEED_DEMO_DATA", True):
+        _seed_demo_data(conn)
+    conn.commit()
+
+
+def _seed_demo_data(conn):
+    """Tài khoản, phim, phòng, suất chiếu và coupon mẫu — chỉ dùng cho local/demo."""
     if conn.execute("SELECT COUNT(*) FROM users").fetchone()[0] == 0:
         sample_users = [
             ("Quản trị viên", "admin@cinema.local", None, "1990-01-01", "Admin123!", "admin"),
@@ -126,4 +133,3 @@ def init_db():
             "INSERT INTO coupons(code,discount_type,discount_value,starts_at,ends_at,max_uses,uses,is_active,created_at) VALUES(?,?,?,?,?,?,0,1,?)",
             ("WELCOME10", "percent", 10, now().date().isoformat(), (now() + timedelta(days=365)).date().isoformat(), 500, now_iso()),
         )
-    conn.commit()
